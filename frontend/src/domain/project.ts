@@ -1,17 +1,13 @@
 import type { FileType, ProjectAction, ProjectFile, ProjectState } from '../types';
 import { isFileType } from '../types';
-
-const defaultContent = `\\documentclass{article}
-\\begin{document}
-Hello LaTeX!
-\\end{document}`;
+import { DEFAULT_TEMPLATE } from './templates';
 
 const key = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
 
-export const createProject = (name: string): ProjectState => ({
+export const createProject = (name: string, content = DEFAULT_TEMPLATE.content): ProjectState => ({
   key: key(),
   name,
-  files: [{ path: 'main.tex', content: defaultContent, type: 'tex' }],
+  files: [{ path: 'main.tex', content, type: 'tex' }],
   currentFile: 'main.tex',
   dirty: false,
   revision: 0
@@ -40,7 +36,7 @@ export const projectReducer = (state: ProjectState, action: ProjectAction): Proj
     };
   }
 
-  if (action.type === 'reset') return createProject(action.name);
+  if (action.type === 'reset') return createProject(action.name, action.content);
   if (action.type === 'saved') {
     return {
       ...state,

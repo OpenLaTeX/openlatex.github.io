@@ -47,4 +47,20 @@ describe('project', () => {
   it('recognizes uppercase LaTeX extensions', () => {
     expect(fileTypeFromPath('MAIN.TEX')).toBe('tex');
   });
+
+  it('creates a project with custom content', () => {
+    const project = createProject('Custom', '\\begin{document}Custom\\end{document}');
+    expect(project.files[0]?.content).toBe('\\begin{document}Custom\\end{document}');
+  });
+
+  it('resets a project with custom template content', () => {
+    const initial = createProject('Initial');
+    const reset = projectReducer(initial, {
+      type: 'reset',
+      name: 'Rapport',
+      content: '\\documentclass{article}'
+    });
+    expect(reset.name).toBe('Rapport');
+    expect(reset.files[0]?.content).toBe('\\documentclass{article}');
+  });
 });

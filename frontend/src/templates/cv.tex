@@ -1,0 +1,80 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[margin=1.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=teal,
+    urlcolor=teal
+}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\newcommand{\cvsection}[1]{%
+    \vspace{0.4cm}%
+    {\color{teal}\large\bfseries\MakeUppercase{#1}}%
+    \vspace{0.1cm}%
+    \hrule height 1pt%
+    \vspace{0.2cm}%
+}
+
+\newcommand{\cventry}[4]{%
+    \textbf{#1} \hfill \textit{#2} \\
+    \textit{#3} \hfill \footnotesize{#4} \\
+    \vspace{0.15cm}%
+}
+
+\begin{document}
+
+\begin{center}
+    {\huge\bfseries Toto Toto}\\[0.2cm]
+    {\large\color{teal} Étudiant en Informatique \& Ingénierie Logicielle}\\[0.25cm]
+    \footnotesize
+    Email : \href{mailto:toto@example.com}{toto@example.com} \quad$\bullet$\quad
+    Tél : +33 6 00 00 00 00 \quad$\bullet$\quad
+    Paris, France\\
+    LinkedIn : \href{https://linkedin.com}{linkedin.com/in/totototo} \quad$\bullet$\quad
+    GitHub : \href{https://github.com}{github.com/totototo}
+\end{center}
+
+\cvsection{Formation}
+
+\cventry{Diplôme d'Ingénieur en Informatique}{2023 -- 2026}{École Nationale Supérieure d'Informatique}{Paris, France}
+Spécialisation Systèmes Distribués et Cloud. Projets majeurs en architecture logicielle et réseaux.
+
+\cventry{Classe Préparatoire aux Grandes Écoles (MPSI / MP)}{2021 -- 2023}{Lycée Saint-Louis}{Paris, France}
+Formation intensive en Mathématiques, Physique et Informatique.
+
+\cvsection{Expérience Professionnelle}
+
+\cventry{Stagiaire Développeur Full Stack}{Juin 2025 -- Août 2025}{Tech Solutions SAS}{Paris, France}
+\begin{itemize}\setlength\itemsep{0em}
+    \item Conception et développement d'une API REST performante en Node.js / TypeScript.
+    \item Mise en place de pipelines CI/CD automatisés avec Docker et GitHub Actions.
+    \item Optimisation des requêtes PostgreSQL réduisant le temps de réponse de 35\%.
+\end{itemize}
+
+\cventry{Projet Académique : Compilateur \& Plateforme Web}{Janvier 2025 -- Mai 2025}{Projet d'école}{Paris, France}
+\begin{itemize}\setlength\itemsep{0em}
+    \item Développement d'un éditeur collaboratif en temps réel avec synchronisation CRDT (Yjs).
+    \item Intégration d'un moteur de rendu LaTeX avec conteneurisation Docker.
+\end{itemize}
+
+\cvsection{Compétences Techniques}
+
+\textbf{Langages :} Python, TypeScript / JavaScript, C++, Go, LaTeX, SQL, HTML/CSS \\
+\textbf{Frameworks \& Outils :} React, Node.js, Docker, Git, Linux, PostgreSQL, CI/CD \\
+\textbf{Méthodologies :} Méthodes Agiles (Scrum), Tests unitaires, Revue de code
+
+\cvsection{Langues \& Centres d'intérêt}
+
+\textbf{Langues :} Français (langue maternelle), Anglais (courant, C1 / TOEIC 940) \\
+\textbf{Centres d'intérêt :} Contribution open-source, Hackathons, Course à pied, Photographie
+
+\end{document}

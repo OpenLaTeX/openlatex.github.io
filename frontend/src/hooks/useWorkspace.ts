@@ -172,14 +172,15 @@ export const useWorkspace = ({
     }
   };
 
-  const reset = async (force = false) => {
-    if (!force && project.dirty && !(await confirmDialog(t('newConfirmTitle'), t('newConfirmMsg')))) return;
-    dispatch({ type: 'reset', name: t('newProject') });
+  const reset = async (force = false, template?: { name?: string; content?: string }) => {
+    if (!force && project.dirty && !(await confirmDialog(t('newConfirmTitle'), t('newConfirmMsg')))) return false;
+    dispatch({ type: 'reset', name: template?.name ?? t('newProject'), content: template?.content });
     setProjectId(null);
     setOwner(false);
     setPdfUrl(null);
     setErrors([]);
     storage.saveLastProject(null);
+    return true;
   };
 
   const compile = async () => {

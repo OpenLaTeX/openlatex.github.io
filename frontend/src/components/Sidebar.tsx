@@ -39,6 +39,7 @@ interface Props {
   onProjects: () => void;
   onSettings: () => void;
   onCollaborators: () => void;
+  onTemplates: () => void;
 }
 
 const saveStatus = (workspace: Workspace, t: TFunction, locale: string) => {
@@ -62,7 +63,8 @@ export const Sidebar = ({
   onLogout,
   onProjects,
   onSettings,
-  onCollaborators
+  onCollaborators,
+  onTemplates
 }: Props) => {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -155,44 +157,55 @@ export const Sidebar = ({
             {workspace.collaboration.status === 'connected' ? '●' : '○'}
           </Text>
         </Group>
-        {email && (
-          <Stack gap={4}>
-            <Button
-              size="compact-xs"
-              variant="subtle"
-              fw={400}
-              justify="flex-start"
-              leftSection={<FolderOpen size={14} />}
-              onClick={onProjects}
-            >
-              {t('openProject')}
-            </Button>
-            {workspace.projectId && (
+        <Stack gap={4}>
+          <Button
+            size="compact-xs"
+            variant="subtle"
+            fw={400}
+            justify="flex-start"
+            onClick={onTemplates}
+          >
+            {t('templates')}
+          </Button>
+          {email && (
+            <>
               <Button
                 size="compact-xs"
                 variant="subtle"
                 fw={400}
                 justify="flex-start"
-                leftSection={<Download size={14} />}
-                onClick={() => void workspace.download()}
+                leftSection={<FolderOpen size={14} />}
+                onClick={onProjects}
               >
-                {t('exportZip')}
+                {t('openProject')}
               </Button>
-            )}
-            {workspace.projectId && workspace.owner && (
-              <Button
-                size="compact-xs"
-                variant="subtle"
-                fw={400}
-                justify="flex-start"
-                leftSection={<Users size={14} />}
-                onClick={onCollaborators}
-              >
-                {t('inviteCollaborator')}
-              </Button>
-            )}
-          </Stack>
-        )}
+              {workspace.projectId && (
+                <Button
+                  size="compact-xs"
+                  variant="subtle"
+                  fw={400}
+                  justify="flex-start"
+                  leftSection={<Download size={14} />}
+                  onClick={() => void workspace.download()}
+                >
+                  {t('exportZip')}
+                </Button>
+              )}
+              {workspace.projectId && workspace.owner && (
+                <Button
+                  size="compact-xs"
+                  variant="subtle"
+                  fw={400}
+                  justify="flex-start"
+                  leftSection={<Users size={14} />}
+                  onClick={onCollaborators}
+                >
+                  {t('inviteCollaborator')}
+                </Button>
+              )}
+            </>
+          )}
+        </Stack>
       </Stack>
       <Divider />
       <Stack flex={1} mih={0} p="sm" gap="xs">

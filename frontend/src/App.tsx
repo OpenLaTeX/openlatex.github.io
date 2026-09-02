@@ -6,7 +6,9 @@ import { AuthView } from './components/AuthView';
 import { CollaboratorsModal } from './components/CollaboratorsModal';
 import { ProjectsView } from './components/ProjectsView';
 import { SettingsModal } from './components/SettingsModal';
+import { TemplatesModal } from './components/TemplatesModal';
 import { Workspace } from './components/Workspace';
+import type { Template } from './domain/templates';
 import { useAuth } from './hooks/useAuth';
 import { useWorkspace } from './hooks/useWorkspace';
 import { confirmDialog } from './lib/dialogs';
@@ -22,6 +24,7 @@ export default function App() {
   const [view, setView] = useState<View>('workspace');
   const [settings, setSettings] = useState(false);
   const [collaborators, setCollaborators] = useState(false);
+  const [templates, setTemplates] = useState(false);
   const [autoSave, setAutoSaveState] = useState(storage.autoSave);
   const [interval, setIntervalState] = useState(storage.autoSaveInterval);
   const { colorScheme, setColorScheme } = useMantineColorScheme();
@@ -38,6 +41,17 @@ export default function App() {
     enableOnFormTags: false
   });
 
+  const selectTemplate = async (template: Template) => {
+    const success = await workspace.reset(false, {
+      name: template.id === 'blank' ? t('newProject') : template.defaultProjectName,
+      content: template.content
+    });
+    if (success) {
+      setTemplates(false);
+      setView('workspace');
+    }
+  };
+
   if (auth.checking) {
     return <Center h="100dvh"><Loader size="sm" /></Center>;
   }
@@ -48,18 +62,24 @@ export default function App() {
 
   if (view === 'projects') {
     return (
-      <ProjectsView
-        onBack={() => setView('workspace')}
-        onOpen={async (id) => {
-          const loaded = await workspace.load(id);
-          if (loaded) setView('workspace');
-          return loaded;
-        }}
-        onNew={async () => {
-          await workspace.reset();
-          setView('workspace');
-        }}
-      />
+      <>
+        <ProjectsView
+          onBack={() => setView('workspace')}
+          onOpen={async (id) => {
+            const loaded = await workspace.load(id);
+            if (loaded) setView('workspace');
+            return loaded;
+          }}
+          onNew={async () => {
+            setTemplates(true);
+          }}
+        />
+        <TemplatesModal
+          opened={templates}
+          onClose={() => setTemplates(false)}
+          onSelect={(template) => void selectTemplate(template)}
+        />
+      </>
     );
   }
 
@@ -84,6 +104,7 @@ export default function App() {
         onProjects={() => setView('projects')}
         onSettings={() => setSettings(true)}
         onCollaborators={() => setCollaborators(true)}
+        onTemplates={() => setTemplates(true)}
       />
       <SettingsModal
         opened={settings}
@@ -108,6 +129,11 @@ export default function App() {
         projectId={workspace.projectId}
         opened={collaborators}
         onClose={() => setCollaborators(false)}
+      />
+      <TemplatesModal
+        opened={templates}
+        onClose={() => setTemplates(false)}
+        onSelect={(template) => void selectTemplate(template)}
       />
     </>
   );

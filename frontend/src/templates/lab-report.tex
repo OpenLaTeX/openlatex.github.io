@@ -1,0 +1,83 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue
+}
+
+\title{\textbf{Compte-Rendu de Travaux Pratiques}\\\large Titre de l'expérience ou du projet}
+\author{
+    \textbf{Étudiant 1} : Toto Toto \\
+    \textbf{Étudiant 2} : Tata Tata \\
+    \textit{Binôme n$^\circ$4}
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\hrule
+\vspace{0.5cm}
+\begin{center}
+    \textbf{Établissement} : École d'Ingénieurs / Université \quad|\quad
+    \textbf{Matière} : Physique / Informatique
+\end{center}
+\vspace{0.5cm}
+\hrule
+
+\section{Introduction et Objectifs}
+Ce travail pratique a pour objectif d'étudier le comportement d'un système dynamique et de comparer les résultats expérimentaux aux prédictions théoriques.
+
+Les objectifs principaux sont :
+\begin{itemize}
+    \item Calibrer le banc de mesure.
+    \item Acquérir les données expérimentales.
+    \item Analyser les écarts avec le modèle analytique.
+\end{itemize}
+
+\section{Dispositif Expérimental}
+Le montage utilisé comprend un générateur de signaux, un oscilloscope numérique et une chaîne d'acquisition connectée à un ordinateur.
+
+\subsection{Modèle théorique}
+L'évolution temporelle de la grandeur mesurée $y(t)$ est régie par l'équation différentielle suivante :
+\begin{equation}
+    \frac{d^2 y}{dt^2} + 2\zeta\omega_0 \frac{dy}{dt} + \omega_0^2 y = K u(t)
+\end{equation}
+où $\omega_0$ représente la pulsation propre, $\zeta$ le facteur d'amortissement, et $K$ le gain statique.
+
+\section{Résultats et Mesures}
+Le tableau~\ref{tab:mesures} récapitule les valeurs mesurées lors des différents essais :
+
+\begin{table}[htbp]
+    \centering
+    \caption{Valeurs mesurées et comparaison avec le modèle}
+    \label{tab:mesures}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Essai} & \textbf{Fréquence (Hz)} & \textbf{Amplitude (V)} & \textbf{Erreur (\%)} \\
+        \hline
+        1 & 100 & 4.95 & 1.0 \\
+        2 & 200 & 4.82 & 1.2 \\
+        3 & 500 & 3.51 & 2.5 \\
+        4 & 1000 & 1.24 & 3.1 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Analyse et Discussion}
+Les résultats obtenus confirment le comportement passe-bas du système. L'écart maximal observé reste inférieur à $3.5\,\%$, ce qui valide le modèle au regard des incertitudes de mesure.
+
+\section{Conclusion}
+Ce TP a permis de vérifier expérimentalement la réponse fréquentielle du montage. Les mesures sont en accord avec la théorie. En perspective, une étude de la sensibilité thermique permettrait d'affiner l'analyse.
+
+\end{document}

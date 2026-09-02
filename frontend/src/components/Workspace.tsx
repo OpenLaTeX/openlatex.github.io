@@ -39,6 +39,7 @@ interface Props {
   onProjects: () => void;
   onSettings: () => void;
   onCollaborators: () => void;
+  onTemplates: () => void;
 }
 
 const ResizeHandle = () => (
@@ -62,7 +63,8 @@ export const Workspace = ({
   onLogout,
   onProjects,
   onSettings,
-  onCollaborators
+  onCollaborators,
+  onTemplates
 }: Props) => {
   const { t } = useTranslation();
   const compact = useMediaQuery('(max-width: 64em)');
@@ -121,6 +123,10 @@ export const Workspace = ({
       onProjects={onProjects}
       onSettings={onSettings}
       onCollaborators={onCollaborators}
+      onTemplates={() => {
+        setDrawer(false);
+        onTemplates();
+      }}
     />
   );
 

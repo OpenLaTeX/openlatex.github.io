@@ -1,0 +1,82 @@
+\documentclass[twocolumn,10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french,english]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amsfonts, amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\title{\textbf{Approche Moderne de l'Optimisation des Systèmes Distribués}}
+\author{
+    \textbf{Toto Toto}\thanks{Université de Recherche, toto@example.com} \and
+    \textbf{Tata Tata}\thanks{Laboratoire d'Informatique Fondamentale, tata@example.com}
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\selectlanguage{english}
+\begin{abstract}
+This paper presents a novel algorithmic approach to latency reduction in distributed architectures. Through extensive benchmarks and theoretical bounds, we demonstrate an average throughput improvement of 28\% over state-of-the-art baselines while maintaining strict consistency guarantees.
+\end{abstract}
+\selectlanguage{french}
+
+\section{Introduction}
+La montée en charge des infrastructures distribuées modernes impose de repenser les compromis classiques entre latence, cohérence et disponibilité. Dans cet article, nous analysons les goulots d'étranglement typiques et proposons une méthode d'ordonnancement adaptatif.
+
+\section{État de l'Art}
+Les travaux pionniers de Lamport~\cite{lamport1978} ont posé les bases de l'ordonnancement temporel dans les systèmes répartis. Par la suite, de nombreux protocoles ont cherché à minimiser les surcoûts de synchronisation~\cite{dean2008mapreduce}.
+
+\section{Modélisation Mathématique}
+Considérons un graphe de tâches $G = (V, E)$ où chaque nœud $v \in V$ possède un temps d'exécution $w(v)$ et chaque arête $(u, v) \in E$ induit un coût de communication $c(u, v)$.
+
+La fonction objectif à minimiser est donnée par le makespan :
+\begin{equation}
+    C_{\max} = \max_{v \in V} \left( S_v + w(v) \right)
+\end{equation}
+sous les contraintes de précédence :
+\begin{equation}
+    S_v \ge S_u + w(u) + c(u, v), \quad \forall (u, v) \in E
+\end{equation}
+où $S_v$ désigne l'instant de démarrage de la tâche $v$.
+
+\section{Évaluation Expérimentale}
+Nous avons implémenté le prototype sur un cluster de 16 nœuds. Les résultats démontrent une réduction notable de la dispersion des temps de réponse sous forte charge.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparaison des performances moyennes}
+    \begin{tabular}{|l|c|c|}
+        \hline
+        \textbf{Algorithme} & \textbf{Latence (ms)} & \textbf{Débit (req/s)} \\
+        \hline
+        Baseline FIFO & 45.2 & 1200 \\
+        Priorité Statique & 32.1 & 1650 \\
+        \textbf{Notre approche} & \textbf{21.4} & \textbf{2100} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Conclusion}
+Cette étude confirme l'intérêt d'un ordonnancement adaptatif. Les perspectives incluent l'extension du modèle à des topologies dynamiques avec nœuds éphémères.
+
+\begin{thebibliography}{9}
+\bibitem{lamport1978}
+L.~Lamport, ``Time, clocks, and the ordering of events in a distributed system,'' \emph{Communications of the ACM}, vol.~21, no.~7, pp.~558--565, 1978.
+
+\bibitem{dean2008mapreduce}
+J.~Dean and S.~Ghemawat, ``MapReduce: Simplified data processing on large clusters,'' \emph{Communications of the ACM}, vol.~51, no.~1, pp.~107--113, 2008.
+\end{thebibliography}
+
+\end{document}

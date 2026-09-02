@@ -206,6 +206,11 @@ export const translations = {
     codeMirrorUnfold: 'déplier',
     codeMirrorFoldLine: 'Replier la ligne',
     codeMirrorUnfoldLine: 'Déplier la ligne',
+    templates: 'Modèles',
+    templateLabReportTitle: 'Rapport de TP',
+    templateArticleTitle: 'Article scientifique',
+    templateCvTitle: 'CV LaTeX',
+    templateBlankTitle: 'Document vierge',
   },
   en: {
     languageName: 'English',
@@ -414,6 +419,11 @@ export const translations = {
     codeMirrorUnfold: 'unfold',
     codeMirrorFoldLine: 'Fold line',
     codeMirrorUnfoldLine: 'Unfold line',
+    templates: 'Templates',
+    templateLabReportTitle: 'Lab Report',
+    templateArticleTitle: 'Scientific Article',
+    templateCvTitle: 'LaTeX Resume',
+    templateBlankTitle: 'Blank Document',
   },
 };
 

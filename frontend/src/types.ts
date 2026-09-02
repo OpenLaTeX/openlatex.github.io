@@ -20,7 +20,7 @@ export interface ProjectState {
 
 export type ProjectAction =
   | { type: 'replace'; name: string; files: ProjectFile[]; currentFile?: string | null }
-  | { type: 'reset'; name: string }
+  | { type: 'reset'; name: string; content?: string }
   | { type: 'select'; path: string }
   | { type: 'write'; path: string; content: string }
   | { type: 'upsert'; file: ProjectFile }
