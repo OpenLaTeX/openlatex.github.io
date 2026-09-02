@@ -25,23 +25,26 @@ wss.on('connection', (ws, req, projectId) => {
 });
 
 server.on('upgrade', async (req, socket, head) => {
-    const match = req.url.match(/^\/collab\/([^/?]+)/);
+    const match = req.url.match(/^\/collab\/(?:code\/)?([^/?]+)/);
     if (!match) {
         socket.destroy();
         return;
     }
 
-    const projectId = match[1];
-    const userId = await authMiddleware(req, projectId);
+    const roomId = match[1];
+    const isPublicRoom = req.url.startsWith('/collab/code/') || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(roomId);
 
-    if (!userId) {
-        socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
-        socket.destroy();
-        return;
+    if (!isPublicRoom) {
+        const userId = await authMiddleware(req, roomId);
+        if (!userId) {
+            socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+            socket.destroy();
+            return;
+        }
     }
 
     wss.handleUpgrade(req, socket, head, (ws) => {
-        wss.emit('connection', ws, req, projectId);
+        wss.emit('connection', ws, req, roomId);
     });
 });
 

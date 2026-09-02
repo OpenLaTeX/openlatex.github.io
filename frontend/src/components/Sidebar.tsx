@@ -40,6 +40,7 @@ interface Props {
   onSettings: () => void;
   onCollaborators: () => void;
   onTemplates: () => void;
+  onCollabModal: () => void;
 }
 
 const saveStatus = (workspace: Workspace, t: TFunction, locale: string) => {
@@ -64,7 +65,8 @@ export const Sidebar = ({
   onProjects,
   onSettings,
   onCollaborators,
-  onTemplates
+  onTemplates,
+  onCollabModal
 }: Props) => {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -166,6 +168,15 @@ export const Sidebar = ({
             onClick={onTemplates}
           >
             {t('templates')}
+          </Button>
+          <Button
+            size="compact-xs"
+            variant="subtle"
+            fw={400}
+            justify="flex-start"
+            onClick={onCollabModal}
+          >
+            {workspace.collabRoom ? `${t('sessionConnected')} (${workspace.collabRoom})` : t('shareCollab')}
           </Button>
           {email && (
             <>

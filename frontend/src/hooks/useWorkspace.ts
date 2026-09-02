@@ -49,6 +49,7 @@ export const useWorkspace = ({
   const [projectId, setProjectId] = useState<string | null>(
     storage.draft()?.files?.length && last?.pno ? last.pno : null
   );
+  const [collabRoom, setCollabRoom] = useState<string | null>(null);
   const [owner, setOwner] = useState(last?.isOwner ?? false);
   const [loading, setLoading] = useState(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
@@ -56,7 +57,8 @@ export const useWorkspace = ({
   const [errors, setErrors] = useState<ReturnType<typeof parseLatexLogs>>([]);
   const projectRef = useRef(project);
   const saving = useRef(false);
-  const collaboration = useCollaboration(projectId, project, dispatch);
+  const activeCollabId = collabRoom || projectId;
+  const collaboration = useCollaboration(activeCollabId, project, dispatch);
   const translatedValidation = (validator: (value: string) => string | null) => (value: string) => {
     const error = validator(value);
     return error ? t(error) : null;
@@ -302,15 +304,28 @@ export const useWorkspace = ({
     }
   };
 
+  const startCollab = useCallback((code?: string) => {
+    const nextCode = code || ('latex-' + Math.random().toString(36).substring(2, 8));
+    setCollabRoom(nextCode);
+    return nextCode;
+  }, []);
+
+  const leaveCollab = useCallback(() => {
+    setCollabRoom(null);
+  }, []);
+
   return {
     project,
     projectId,
+    collabRoom,
     owner,
     loading,
     lastSaved,
     pdfUrl,
     errors,
     collaboration,
+    startCollab,
+    leaveCollab,
     save,
     load,
     reset,

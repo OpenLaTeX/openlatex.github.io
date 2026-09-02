@@ -1,9 +1,11 @@
 import { Center, Loader, useMantineColorScheme } from '@mantine/core';
 import { useHotkeys } from 'react-hotkeys-hook';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthView } from './components/AuthView';
 import { CollaboratorsModal } from './components/CollaboratorsModal';
+import { CollabModal } from './components/CollabModal';
+import { CollabNoticeModal } from './components/CollabNoticeModal';
 import { ProjectsView } from './components/ProjectsView';
 import { SettingsModal } from './components/SettingsModal';
 import { TemplatesModal } from './components/TemplatesModal';
@@ -25,6 +27,8 @@ export default function App() {
   const [settings, setSettings] = useState(false);
   const [collaborators, setCollaborators] = useState(false);
   const [templates, setTemplates] = useState(false);
+  const [collabModal, setCollabModal] = useState(false);
+  const [collabNotice, setCollabNotice] = useState<string | null>(null);
   const [autoSave, setAutoSaveState] = useState(storage.autoSave);
   const [interval, setIntervalState] = useState(storage.autoSaveInterval);
   const { colorScheme, setColorScheme } = useMantineColorScheme();
@@ -35,6 +39,22 @@ export default function App() {
     editorRef,
     openAuth: () => setView('auth')
   });
+  const { startCollab } = workspace;
+
+  useEffect(() => {
+    const pathMatch = window.location.pathname.match(/^\/collab\/(?:code\/)?([^/?]+)/);
+    const searchCode = new URLSearchParams(window.location.search).get('collab');
+    const hashMatch = window.location.hash.match(/^#\/collab\/(?:code\/)?([^/?]+)/);
+    const code = pathMatch ? pathMatch[1] : (searchCode || (hashMatch ? hashMatch[1] : null));
+
+    if (code) {
+      startCollab(code);
+      setCollabNotice(code);
+      if (pathMatch) {
+        window.history.replaceState({}, '', '/');
+      }
+    }
+  }, [startCollab]);
 
   useHotkeys('mod+enter', () => void workspace.compile(), {
     preventDefault: true,
@@ -105,6 +125,7 @@ export default function App() {
         onSettings={() => setSettings(true)}
         onCollaborators={() => setCollaborators(true)}
         onTemplates={() => setTemplates(true)}
+        onCollabModal={() => setCollabModal(true)}
       />
       <SettingsModal
         opened={settings}
@@ -134,6 +155,18 @@ export default function App() {
         opened={templates}
         onClose={() => setTemplates(false)}
         onSelect={(template) => void selectTemplate(template)}
+      />
+      <CollabModal
+        opened={collabModal}
+        onClose={() => setCollabModal(false)}
+        collabRoom={workspace.collabRoom}
+        onStartCollab={workspace.startCollab}
+        onLeaveCollab={workspace.leaveCollab}
+      />
+      <CollabNoticeModal
+        code={collabNotice}
+        opened={Boolean(collabNotice)}
+        onClose={() => setCollabNotice(null)}
       />
     </>
   );

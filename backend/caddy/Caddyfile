@@ -1,6 +1,16 @@
 :80 {
-    handle /collab/* {
+    @collab_ws {
+        path /collab/*
+        header Connection *Upgrade*
+        header Upgrade websocket
+    }
+    handle @collab_ws {
         reverse_proxy collab:7000
+    }
+    @collab_http path /collab/*
+    handle @collab_http {
+        rewrite * /index.html
+        reverse_proxy frontend:80
     }
     handle /compile {
         # rediriger vers l'ip du node qui a l'ingress kubernetes (Cest un path type exact et pas prefix)
