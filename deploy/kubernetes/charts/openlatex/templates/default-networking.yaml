@@ -34,7 +34,7 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: kube-system
+              kubernetes.io/metadata.name: {{ .Values.networkPolicies.traefikNamespace }}
           podSelector:
             matchLabels:
               app.kubernetes.io/name: traefik

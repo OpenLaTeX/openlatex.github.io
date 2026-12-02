@@ -17,6 +17,9 @@ spec:
       labels:
         app: {{ $deployment.name }}
     spec:
+      {{- if $deployment.runtimeClassName }}
+      runtimeClassName: {{ $deployment.runtimeClassName }}
+      {{- end }}
       {{- if $deployment.volumes }}
       volumes:
       {{- toYaml $deployment.volumes | nindent 8 }}

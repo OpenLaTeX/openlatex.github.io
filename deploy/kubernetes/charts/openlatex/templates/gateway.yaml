@@ -1,23 +1,25 @@
 # cf config globale du traefik k3s (Entrypoint) deploy/kubernetes/cluster/traefik-k3s-config.yaml (appliquée une seule fois)
+{{- if .Values.gateway.create }}
 --- 
 # cf https://doc.traefik.io/traefik/reference/routing-configuration/kubernetes/gateway-api/
 # cf https://kubernetes.io/docs/concepts/services-networking/gateway/
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
-  name: openlatex-gateway
+  name: {{ .Values.gateway.name }}
   namespace: {{ .Values.namespace }}
 spec:
   gatewayClassName: traefik
   # tls fait par caddy proxmox
   listeners:
-  - name: http
+  - name: {{ .Values.gateway.sectionName | default "http" }}
     protocol: HTTP
     port: 8000
     hostname: {{ .Values.namespacedUrl }}
     allowedRoutes:
       namespaces:
         from: Same
+{{- end }}
 --- 
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -26,9 +28,11 @@ metadata:
   namespace: {{ .Values.namespace }}
 spec:
   parentRefs:
-    - name: openlatex-gateway
-      namespace: {{ .Values.namespace }}
-      sectionName: http
+    - name: {{ .Values.gateway.name }}
+      namespace: {{ .Values.gateway.namespace | default .Values.namespace }}
+      {{- if .Values.gateway.sectionName }}
+      sectionName: {{ .Values.gateway.sectionName }}
+      {{- end }}
   hostnames:
     - {{ .Values.namespacedUrl }}
   rules:
@@ -59,14 +63,16 @@ spec:
       backendRefs:
         - name: {{ .Values.deployments.crudApi.name }}-svc
           port: {{ .Values.deployments.crudApi.port }}
+    {{- if .Values.gateway.grafanaRoute.enabled }}
     - matches:
         - path:
             type: PathPrefix
             value: /grafana
       backendRefs:
-        - name: grafana-svc
-          namespace: monitoring
-          port: 3000
+        - name: {{ .Values.gateway.grafanaRoute.serviceName }}
+          namespace: {{ .Values.gateway.grafanaRoute.namespace }}
+          port: {{ .Values.gateway.grafanaRoute.port }}
+    {{- end }}
     - matches:
         - path:
             type: Exact

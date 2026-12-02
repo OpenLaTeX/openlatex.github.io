@@ -1,6 +1,25 @@
 # peut être set par le playbook / CI/CD à openlatex-prod si la branche est main
 namespace: "openlatex-dev"
 
+createSecrets: true
+
+gateway:
+  create: true
+  name: openlatex-gateway
+  namespace: ""
+  sectionName: http
+  grafanaRoute:
+    enabled: true
+    serviceName: grafana-svc
+    namespace: monitoring
+    port: 3000
+
+networkPolicies:
+  traefikNamespace: kube-system
+  prometheusNamespace: monitoring
+  prometheusPodLabels:
+    app: prometheus
+
 # contrat de template qui regroupe les besoins simples des deployments. Il va pas trop loin dans la modularité pour pas avoir une map trop grosse
 deployments:
   worker:
