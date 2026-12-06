@@ -46,6 +46,19 @@ spec:
     - matches:
         - path:
             type: PathPrefix
+            value: /collab/code
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /
+      backendRefs:
+        - name: {{ .Values.deployments.frontend.name }}-svc
+          port: {{ .Values.deployments.frontend.port }}
+    - matches:
+        - path:
+            type: PathPrefix
             value: /collab
       backendRefs:
         - name: {{ .Values.deployments.collabWebsocket.name }}-svc
