@@ -21,6 +21,7 @@ import {
   Play,
   Save,
   Settings,
+  Share2,
   Users
 } from 'lucide-react';
 import { useRef } from 'react';
@@ -174,6 +175,7 @@ export const Sidebar = ({
             variant="subtle"
             fw={400}
             justify="flex-start"
+            leftSection={<Share2 size={14} />}
             onClick={onCollabModal}
           >
             {workspace.collabRoom ? `${t('sessionConnected')} (${workspace.collabRoom})` : t('shareCollab')}

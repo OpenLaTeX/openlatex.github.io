@@ -226,6 +226,7 @@ export const translations = {
     collabGuestNoticeText: "Vous écrivez actuellement sur le document partagé d'un autre utilisateur (code : {{code}}).",
     startWriting: 'Commencer à écrire',
     sessionConnected: 'Session en direct',
+    or: 'ou',
   },
   en: {
     languageName: 'English',
@@ -454,6 +455,7 @@ export const translations = {
     collabGuestNoticeText: "You are currently editing another user's shared document (code: {{code}}).",
     startWriting: 'Start writing',
     sessionConnected: 'Live session',
+    or: 'or',
   },
 };
 

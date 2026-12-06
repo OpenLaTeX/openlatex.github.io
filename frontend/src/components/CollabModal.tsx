@@ -1,4 +1,4 @@
-import { Button, CopyButton, Group, Modal, Stack, Text, TextInput } from '@mantine/core';
+import { Button, CopyButton, Divider, Group, Modal, Stack, Text, TextInput } from '@mantine/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -56,7 +56,7 @@ export const CollabModal = ({
             />
             <CopyButton value={shareUrl} timeout={2000}>
               {({ copied, copy }) => (
-                <Button color={copied ? 'teal' : 'blue'} onClick={copy} fullWidth>
+                <Button variant={copied ? 'default' : 'filled'} onClick={copy} fullWidth>
                   {copied ? t('linkCopied') : t('copyLink')}
                 </Button>
               )}
@@ -70,7 +70,7 @@ export const CollabModal = ({
             <Button onClick={handleStart} fullWidth>
               {t('shareCollab')}
             </Button>
-            <Text size="xs" c="dimmed" ta="center">— ou —</Text>
+            <Divider label={t('or')} labelPosition="center" />
             <Group align="flex-end" gap="xs">
               <TextInput
                 style={{ flex: 1 }}
