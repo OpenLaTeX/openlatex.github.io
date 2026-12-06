@@ -1,96 +1,89 @@
-![Logo OpenLaTeX](docs/assets/logo.png)
+![OpenLaTeX Logo](docs/assets/logo.png)
 
-# [openlatex.github.io : Éditeur LaTeX Web collaboratif](https://openlatex.github.io)
+# [openlatex.github.io : Collaborative web LaTeX editor](https://openlatex.github.io)
 
-## Informations de développement
+## Development info
 
-**Réalisé par** : Baptiste Lavogiez  
-**Liens** :  
-- Mail : [baptiste.lavogiez@proton.me](mailto:baptiste.lavogiez@proton.me)  
-- Page GitHub : [blavogiez](https://github.com/blavogiez) | [OpenLaTeX (hosting GitHub Pages)](https://github.com/OpenLaTeX)
-- Hébergé sur [mon infra proxmox](https://github.com/blavogiez-org/proxmox-configuration) sur Kubernetes, auto-déployé et accessible sur [openlatex.blavogiez.fr](https://openlatex.blavogiez.fr) 
+**Made by**: Baptiste Lavogiez  
+**Links**:  
+- Email: [baptiste.lavogiez@proton.me](mailto:baptiste.lavogiez@proton.me)  
+- GitHub: [blavogiez](https://github.com/blavogiez) | [OpenLaTeX (GitHub Pages hosting)](https://github.com/OpenLaTeX)
+- Hosted on [my Proxmox infra](https://github.com/blavogiez-org/proxmox-configuration) on Kubernetes, auto-deployed and accessible at [openlatex.blavogiez.fr](https://openlatex.blavogiez.fr)
 
-## Sommaire
+## Table of contents
 
-- [Présentation et objectifs](#présentation-et-objectifs)
-- [Installation rapide](#installation-rapide)
-  - [1. Déploiement basique (Compose standalone en 1 ligne)](#1-déploiement-basique-compose-standalone-en-1-ligne)
-  - [2. Déploiement avancé (Cluster Kubernetes & Helm)](#2-déploiement-avancé-cluster-kubernetes--helm)
-- [Architecture Kubernetes en situation](#architecture-kubernetes-en-situation)
-- [Cluster Kubernetes et autoscaling](#cluster-kubernetes-et-autoscaling)
-- [Collaboration temps réel](#collaboration-temps-réel)
-- [Sécurité & Réseau](#sécurité--réseau)
+- [Overview and goals](#overview-and-goals)
+- [Quick install](#quick-install)
+  - [1. Basic deployment (1-line standalone Compose)](#1-basic-deployment-1-line-standalone-compose)
+  - [2. Advanced deployment (Kubernetes cluster & Helm)](#2-advanced-deployment-kubernetes-cluster--helm)
+- [Kubernetes architecture in practice](#kubernetes-architecture-in-practice)
+- [Kubernetes cluster and autoscaling](#kubernetes-cluster-and-autoscaling)
+- [Real-time collaboration](#real-time-collaboration)
+- [Security & network](#security--network)
 
 
-## Présentation et objectifs
+## Overview and goals
 
-Ce projet permet de déployer un serveur LaTeX collaboratif open-source accessible par le Web, avec une base de données intégrée pour gérer ses projets et collaborer en temps réel sur un même document grâce à Yjs.
+This project deploys an open-source collaborative LaTeX server accessible from the web, with a built-in database to manage projects and collaborate in real time on the same document using Yjs.
 
-Au niveau technique, la stack automatise les déploiements (CI/CD GitHub Actions, Ansible, Helm), observe les métriques de l'application ([dashboards Grafana par namespace](https://openlatex.blavogiez.fr/grafana/dashboards)) et durcit l'infrastructure (chiffrement GPG, sauvegardes automatiques S3, hardening NetworkPolicies, compilation isolée et rate limiting).
+On the technical side, the stack automates deployments (GitHub Actions CI/CD, Helm, ArgoCD), observes application metrics ([Grafana dashboards per namespace](https://openlatex.blavogiez.fr/grafana/dashboards)) and hardens the infrastructure (GPG encryption, automated S3 backups, NetworkPolicies hardening, isolated compilation and rate limiting).
 
-L'objectif est de monter en compétences sur des cas concrets : **Git / CI/CD** (auto-déploiement, matrix builds sélectifs), **Infrastructure as Code** (Terraform pour Proxmox, cloud-init pour K3S), et surtout **Kubernetes / Helm** (conception de l'architecture découpée et scalable, HPA, déploiement automatisé par namespace selon branche, sécurisation NetworkPolicies) et **observabilité** (Prometheus & Grafana).
+The goal is to build hands-on skills on concrete cases: **Git / CI/CD** (auto-deployment, selective matrix builds), **Infrastructure as Code** (Terraform for Proxmox, cloud-init for K3S), and especially **Kubernetes / Helm** (decoupled scalable architecture design, HPA, automated per-namespace deployment by branch, NetworkPolicies hardening) and **observability** (Prometheus & Grafana).
 
-***je précise que l'utilisation de Kubernetes est probablement over-engineer pour ce projet, et c'est intentionnel car je voulais à travers ce projet pouvoir m'entrainer au déploiement d'applications typiques (du CRUD, des files de jobs, du backup, de la gateway api, du hardening...) sur Kubernetes. L'installation compose suffit pour la majorité des cas.***
+***I should mention that using Kubernetes is probably over-engineered for this project, and that's intentional because I wanted to use this project to practice deploying typical applications (CRUD, job queues, backups, Gateway API, hardening...) on Kubernetes. The Compose install is enough for most cases.***
 
-## Installation rapide
+## Quick install
 
-### 1. Déploiement basique (Compose standalone en 1 ligne)
+### 1. Basic deployment (1-line standalone Compose)
 
-Un petit `curl | sh` (en regardant le script avant bien sur ! ) va installer une version sans Kubernetes qui embarque tous les composants dans Docker Compose (frontend, API, compilateur standalone, PostgreSQL, monitoring) ([`docker-compose.full-standalone.yml`](deploy/compose/docker-compose.full-standalone.yml)). Pour une utilisation basique ca convient très bien. Meme si in fine je déploie toujours sur la version Kubernetes, j'utilise ce compose pour tester les changements en local avec le [Makefile](Makefile) qui va avec 
+A quick `curl | sh` (after reading the script first, of course!) installs a non-Kubernetes version bundling all components in Docker Compose (frontend, API, standalone compiler, PostgreSQL, monitoring) ([`docker-compose.full-standalone.yml`](deploy/compose/docker-compose.full-standalone.yml)). For basic usage it works fine. Even though I ultimately always deploy on the Kubernetes version, I use this Compose setup to test changes locally with its [Makefile](Makefile).
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/OpenLaTeX/openlatex.github.io/refs/heads/main/deploy/curl/install-compose-standalone.sh | sh
 ```
 
-j'ai mis une version de démonstration qui tourne sur [openlatex-compose-only.blavogiez.fr](https://openlatex-compose-only.blavogiez.fr) ( et conséquemment elle a ses [dashboards Grafana associés](https://openlatex-compose-only.blavogiez.fr/grafana/dashboards)).
+I put up a demo instance running on [openlatex-compose-only.blavogiez.fr](https://openlatex-compose-only.blavogiez.fr) (and it also has its [associated Grafana dashboards](https://openlatex-compose-only.blavogiez.fr/grafana/dashboards)).
 
 ---
 
-### 2. Déploiement avancé (Cluster Kubernetes & Helm)
+### 2. Advanced deployment (Kubernetes cluster & Helm)
 
-Je déploie tout en Kubernetes (le site principal tourne entièrement dessus) en utilisant assez fortement le templating Helm ([`deploy/kubernetes/charts/openlatex/`](deploy/kubernetes/charts/openlatex/)).
-Pour cela j'ai 3 vm qui tournent sur [mon Proxmox](https://github.com/blavogiez-org/proxmox-configuration) et qui sont décrites par [Terraform (BPG Provider)](infra/terraform/). Le cluster se crée au cloud init
+I deploy everything on Kubernetes (the main site runs entirely on it) making heavy use of Helm templating ([`deploy/kubernetes/charts/openlatex/`](deploy/kubernetes/charts/openlatex/)).
+For this I have 3 VMs running on [my Proxmox](https://github.com/blavogiez-org/proxmox-configuration) described with [Terraform (BPG Provider)](infra/terraform/). The cluster is bootstrapped via cloud-init.
 > <details>
-> quand j'aurai fait un peu plus d'administration de cluster kubernetes standard, je mettrai peut etre le fameux Talos linux 
+> once I've done a bit more standard Kubernetes cluster administration, I might switch to Talos Linux
 > </details>
 
-Pour le moment c'est en playbook Ansible ([`deploy-helm-chart.yml`](infra/ansible/playbooks/deploy-helm-chart.yml)) pour aller rapidement. Je vais bientot essayer ArgoCD pour voir si ça peut etre plus pratique
+Deployments are fully automated via the Helm chart (published to GHCR) and ArgoCD, separated by environment: pushes to `main` deploy the `openlatex-prod` namespace ([openlatex.blavogiez.fr](https://openlatex.blavogiez.fr)) and other branches deploy `openlatex-dev`.
 
-```bash
-export KUBECONFIG=~/.kube/config
-ansible-playbook infra/ansible/playbooks/deploy-helm-chart.yml -e "target_namespace=openlatex-prod"
-```
+## Kubernetes architecture in practice
 
-Les déploiements sont entièrement automatisés dans la CI/CD et séparés par environnement : un push sur `main` déploie le namespace `openlatex-prod` ([openlatex.blavogiez.fr](https://openlatex.blavogiez.fr)) et les autres branches déploient `openlatex-dev` ([openlatex-dev.blavogiez.fr](https://openlatex-dev.blavogiez.fr)).
+The architecture is fully containerized (images built + pushed on change by [CI/CD](#cicd)) and deployed as microservices on the K3S Kubernetes cluster:
 
-## Architecture Kubernetes en situation
-
-L'architecture est entièrement conteneurisée (conteneurs construits + push selon changements par [CI/CD](#cicd)) et déployée sous forme de microservices sur le cluster Kubernetes K3S :
-
-| Service | Port | Rôle | Déploiement |
+| Service | Port | Role | Deployment |
 |---|---|---|---|
-| Frontend | 80 | Interface web servie par Caddy | Pod K3S (ou GitHub Pages) |
-| Account Manager | 8000 | Auth JWT, CRUD projets/fichiers | Pod K3S (`account-crud-api`) |
-| Collaboration | 7000 | WebSocket Yjs pour l'édition temps réel | Pod K3S (`collab-websocket`) |
-| Queue Producer | 9000 | Réception HTTP des compilations et push file BullMQ | Pod K3S (`queue-producer`) |
-| Queue Worker | - | Workers `pdflatex` consommant file BullMQ | Pods K3S scalés par HPA (`queue-worker`) |
-| Bdd PostgreSQL | 5432 | Stockage des comptes, projets et fichiers | Pod K3S (subchart Bitnami PostgreSQL) |
-| Redis (Intermédiaire de file) | 6379 | File d'attente des compilations pour BullMQ | Pod K3S (`redis`) |
-| Sauvegardes | - | copies PostgreSQL chiffrés GPG vers endpoint S3 compatible | Pod K3S (`pg-bkup-s3`) |
-| Monitoring | 9090 / 3000 | Prometheus StatefulSet & Grafana | Namespace `monitoring` |
+| Frontend | 80 | Web interface served by Caddy | K3S Pod (or GitHub Pages) |
+| Account Manager | 8000 | JWT auth, projects/files CRUD | K3S Pod (`account-crud-api`) |
+| Collaboration | 7000 | Yjs WebSocket for real-time editing | K3S Pod (`collab-websocket`) |
+| Queue Producer | 9000 | Receives HTTP compile requests and pushes to BullMQ queue | K3S Pod (`queue-producer`) |
+| Queue Worker | - | `pdflatex` workers consuming the BullMQ queue | K3S Pods scaled by HPA (`queue-worker`) |
+| PostgreSQL DB | 5432 | Stores accounts, projects and files | K3S Pod (Bitnami PostgreSQL subchart) |
+| Redis (queue broker) | 6379 | Compilation queue for BullMQ | K3S Pod (`redis`) |
+| Backups | - | GPG-encrypted PostgreSQL dumps to S3-compatible endpoint | K3S Pod (`pg-bkup-s3`) |
+| Monitoring | 9090 / 3000 | Prometheus StatefulSet & Grafana | `monitoring` namespace |
 
 ```mermaid
 flowchart TD
-    subgraph Internet["Internet & Accès Externe (openlatex.blavogiez.fr)"]
-      U[Navigateur Utilisateur] -->|HTTPS openlatex.blavogiez.fr| Tunnel[Cloudflare Tunnel]
+    subgraph Internet["Internet & external access (openlatex.blavogiez.fr)"]
+      U[User browser] -->|HTTPS openlatex.blavogiez.fr| Tunnel[Cloudflare Tunnel]
       U -->|HTTPS openlatex.github.io| FEPages[Frontend GitHub Pages]
     end
 
-    subgraph K3S[Cluster K3S - 1 control plane + 2 workers]
-      Gateway[Gateway API Traefik - Namespace kube-system]
+    subgraph K3S[K3S cluster - 1 control plane + 2 workers]
+      Gateway[Gateway API Traefik - kube-system namespace]
 
-      subgraph AppNS["Namespace openlatex-prod / dev auto-déployé selon la branche Git (main / autre)"]
-        subgraph WebServices[Services Web & Données]
+      subgraph AppNS["openlatex-prod / dev namespace auto-deployed per Git branch (main / other)"]
+        subgraph WebServices[Web services & data]
           FE[Frontend Caddy]
           AM[Account CRUD API - 8000]
           Collab[Collab WebSocket - 7000]
@@ -102,10 +95,10 @@ flowchart TD
           Bkup -->|pg_dump GPG| PG
         end
 
-        subgraph CompilePipeline[Pipeline Compilation]
+        subgraph CompilePipeline[Compilation pipeline]
           Producer[Queue Producer - 9000]
           Redis[(Redis)]
-          Comp[Consommateurs LaTeX de la file]
+          Comp[LaTeX queue consumers]
           HPA{HPA 8-20 / 2-8}
 
           Producer --> Redis --> Comp
@@ -113,173 +106,171 @@ flowchart TD
         end
       end
 
-      subgraph MonitoringNS[Namespace monitoring]
+      subgraph MonitoringNS[monitoring namespace]
         Graf[Grafana] --> Prom[Prometheus StatefulSet]
         KSM[kube-state-metrics]
       end
     end
 
-    subgraph Storage[Stockage S3]
+    subgraph Storage[S3 storage]
       B2[(Backblaze B2)]
     end
 
-    %% Connexion externe vers K3S
+    %% External connection to K3S
     Tunnel --> Gateway
 
-    %% Routage Gateway API
+    %% Gateway API routing
     Gateway -->|/| FE
     Gateway -->|/auth, /projects| AM
     Gateway -->|/socket| Collab
     Gateway -->|/compile| Producer
     Gateway -->|/grafana| Graf
 
-    %% Sauvegardes
+    %% Backups
     Bkup -->|Upload S3| B2
 
-    %% Métriques
+    %% Metrics
     Prom -.->|Scrape| AM
     Prom -.->|Scrape| Producer
     Prom -.->|Scrape| KSM
 ```
 
-L'infrastructure est isolée du réseau public : l'accès Web passe par un **Cloudflare Tunnel** qui contacte la **Gateway API Kubernetes** (Traefik `Gateway` & `HTTPRoute`) du cluster K3S. Pour les échanges internes ils sont limités au strict minimum avec une network policy de default deny et autorisations ciblées. L'administration à distance s'effectue via le VPN wireguard que j'ai mis sur proxmox.
+The infrastructure is isolated from the public network: web access goes through a **Cloudflare Tunnel** talking to the **Kubernetes Gateway API** (Traefik `Gateway` & `HTTPRoute`) on the K3S cluster. Internal traffic is restricted to the strict minimum with a default deny NetworkPolicy and targeted allow rules. Remote administration goes through the WireGuard VPN I set up on Proxmox.
 
-## Cluster Kubernetes et autoscaling
+## Kubernetes cluster and autoscaling
 
-Le chart Helm `openlatex` factorise tous les deployments via un contrat de template commun dans `values.yaml`. j'ai voulu faire au plus simple en faisant le contrat minimal pour les besoins de l'app.
+The `openlatex` Helm chart factors out all deployments through a common template contract in `values.yaml`. I kept it as simple as possible by writing the minimal contract needed for the app.
 
-Petit extrait : 
-![appel du contrat par 3 services](docs/assets/image.png)
+Short excerpt:
+![contract call by 3 services](docs/assets/image.png)
 
-Il y a qq changements selon l'environnement (`values-prod.yaml` et `values-dev.yaml`) :
+A few settings differ per environment (`values-prod.yaml` and `values-dev.yaml`):
 
-- **production** (`openlatex-prod`) : [openlatex.blavogiez.fr](https://openlatex.blavogiez.fr), de **8 à 20 workers**
-- **développement** (`openlatex-dev`) : [openlatex-dev.blavogiez.fr](https://openlatex-dev.blavogiez.fr), de **2 à 8 workers**, et sauvegarde S3 désactivée
+- **production** (`openlatex-prod`): [openlatex.blavogiez.fr](https://openlatex.blavogiez.fr), **8 to 20 workers**
+- **development** (`openlatex-dev`): **2 to 8 workers**, S3 backup disabled
 
 
-- **Autoscaling (HPA)** : cible **50 % CPU utilization**
-  - `scaleUp` : `stabilizationWindowSeconds: 120`, jusqu'à +3 pods / 60s
-  - `scaleDown` : `stabilizationWindowSeconds: 600`, jusqu'à -2 pods / 240s
+- **Autoscaling (HPA)**: targets **50% CPU utilization**
+  - `scaleUp`: `stabilizationWindowSeconds: 120`, up to +3 pods / 60s
+  - `scaleDown`: `stabilizationWindowSeconds: 600`, up to -2 pods / 240s
 
-  L'autoscaling est un peu forcé (En réalité si je mets des grosses limites au compilateur ça peut faire quasiment pareil en performances), je l'ai surtout mis pour apprendre à en manipuler un, voir qq subtilités, et concevoir une architecture scalable (La gestion de file découplée en un producteur / consommateur et intermédiaire) 
+  Autoscaling is a bit forced here (in practice giving larger limits to the compiler would perform almost the same), I mainly added it to learn how to work with one, see a few subtleties, and design a scalable architecture (decoupled queue handling with a producer, consumer and broker).
 
-- Le control plane est `tainted` 
+- The control plane is `tainted`
 
-## Collaboration temps réel
+## Real-time collaboration
 
-Le service `collab-websocket` (port **7000**, [`backend/collab-websocket/`](backend/collab-websocket/)) est un serveur Node.js WebSocket basé sur **Yjs** + **y-websocket**. Le token JWT et les permissions d'accès au projet sont vérifiés lors de la négociation WebSocket. À l'ouverture d'un projet, le document Yjs est initialisé à partir des fichiers présents dans PostgreSQL et se synchronise côté client avec CodeMirror 6.
+The `collab-websocket` service (port **7000**, [`backend/collab-websocket/`](backend/collab-websocket/)) is a Node.js WebSocket server based on **Yjs** + **y-websocket**. The JWT token and project access permissions are checked during the WebSocket handshake. When a project is opened, the Yjs document is initialized from the files stored in PostgreSQL and syncs client-side with CodeMirror 6.
 
-## Sécurité & Réseau
+## Security & network
 
-- **NetworkPolicies Kubernetes** ([`default-networking.yaml`](deploy/kubernetes/charts/openlatex/templates/default-networking.yaml), [`networking.yaml`](deploy/kubernetes/charts/openlatex/templates/networking.yaml)) :
-  - Politique *Default Deny* (tt ingress egress bloqué, sauf ingress traefik kube system et egress CoreDNS)
-  - Ingress PostgreSQL restreint aux seuls pods autorisés (`account-crud-api`, `collab-websocket`, `pg-bkup`).
-  - Ingress Prometheus restreint aux endpoints de scraping (`queue-producer`, `account-crud-api`).
-- **Contextes de sécurité** : conteneurs exécutés avec un utilisateur non-root standardisé (`UID 10000`).
+- **Kubernetes NetworkPolicies** ([`default-networking.yaml`](deploy/kubernetes/charts/openlatex/templates/default-networking.yaml), [`networking.yaml`](deploy/kubernetes/charts/openlatex/templates/networking.yaml)):
+  - *Default Deny* policy (all ingress/egress blocked, except Traefik ingress from `kube-system` and CoreDNS egress)
+  - PostgreSQL ingress restricted to authorized pods only (`account-crud-api`, `collab-websocket`, `pg-bkup`).
+  - Prometheus ingress restricted to scraping endpoints (`queue-producer`, `account-crud-api`).
+- **Security contexts**: containers run as a standardized non-root user (`UID 10000`).
 <details>
-pour aller plus loin je vais regarder pour mettre un runtime de conteneurs plus isolé comme Kata
+to go further I will look into using a more isolated container runtime like Kata
 </details>
 
 
-- **Compilation temporaire** ([`backend/compiler/queue-worker/lib/Compiler.js`](backend/compiler/queue-worker/lib/Compiler.js)) :
+- **Temporary compilation** ([`backend/compiler/queue-worker/lib/Compiler.js`](backend/compiler/queue-worker/lib/Compiler.js)):
   - `pdflatex -interaction=nonstopmode -no-shell-escape`
-  - Timeout dur à **30 s**, `maxBuffer` 10 Mio, exécution en dossier temporaire supprimé après compilation.
-- **Auth & Rate limiting** : les mots de passe hachés avec `bcrypt` (10 rounds), sessions JWT. le rate limiting est appliqué par `express-rate-limit` (10 compilations/min, 15 auth/5 min, 30 requêtes API/min).
+  - Hard timeout at **30 s**, `maxBuffer` 10 MiB, executed in a temporary directory deleted after compilation.
+- **Auth & rate limiting**: passwords hashed with `bcrypt` (10 rounds), JWT sessions. Rate limiting is enforced by `express-rate-limit` (10 compilations/min, 15 auth/5 min, 30 API requests/min).
 
-## Sauvegardes
+## Backups
 
-Les sauvegardes de la base PostgreSQL sont automatisées dans les deux versions par [pg-bkup](https://github.com/jkaninda/pg-bkup).
-C'est un tool qui va droit au but, un conteneur avec ses variables d'environnement (dont sa cron expression), que j'ai pris pour faire au plus simple
+PostgreSQL database backups are automated in both versions using [pg-bkup](https://github.com/jkaninda/pg-bkup).
+It's a straight-to-the-point tool, just a container with its environment variables (including its cron expression), which I picked to keep things simple.
 
 ## Monitoring
 
-La stack de monitoring est déployée dans le namespace dédié `monitoring` via son propre chart Helm :
+The monitoring stack is deployed in the dedicated `monitoring` namespace via its own Helm chart:
 
-- **Prometheus** déployé en **StatefulSet** avec stockage persistant pour conserver l'historique des métriques.
-- **kube-state-metrics** pour la visibilité des ressources et replicas k3s
-- **Grafana** exposé publiquement en lecture seule sur [openlatex.blavogiez.fr/grafana/dashboards](https://openlatex.blavogiez.fr/grafana/dashboards) avec dashboards paramétrés par namespace (`openlatex-prod` / `openlatex-dev`) :
-  - **Account Manager crud api** : temps de réponse HTTP (p50/p95), débit, mémoire, lag event loop.
-  - **Compilateur & K3S** : temps de compilation, profondeur file Redis, réplicas réels vs HPA min/max, CPU / RAM pods.
-  - **PostgreSQL & Sauvegardes** : connexions, taille DB, taux de succès des sauvegardes des utilisateurs.
+- **Prometheus** deployed as a **StatefulSet** with persistent storage to keep metrics history.
+- **kube-state-metrics** for visibility into K3S resources and replicas.
+- **Grafana** publicly exposed in read-only mode at [openlatex.blavogiez.fr/grafana/dashboards](https://openlatex.blavogiez.fr/grafana/dashboards) with dashboards parameterized by namespace (`openlatex-prod` / `openlatex-dev`):
+  - **Account Manager CRUD API**: HTTP response times (p50/p95), throughput, memory, event loop lag.
+  - **Compiler & K3S**: compilation time, Redis queue depth, actual replicas vs HPA min/max, pod CPU / RAM.
+  - **PostgreSQL & Backups**: connections, DB size, user backup success rate.
 
-<img width="1852" height="962" alt="Dashboards Grafana" src="https://github.com/user-attachments/assets/44c80388-68c3-46cc-8172-0a332a76f048" />
+<img width="1852" height="962" alt="Grafana dashboards" src="https://github.com/user-attachments/assets/44c80388-68c3-46cc-8172-0a332a76f048" />
 
-Pour entretenir les métriques et surveiller l'application et son comportement sous charge, des tests de charge k6 aléatoire sont effectués en continu par cronjob.  
+To keep metrics populated and monitor the app and its behavior under load, randomized k6 load tests run continuously via cronjob.
 
 ## Tests
 
-- **Tests unitaires Jest** backend (`backend/tests/`) : auth, permissions, compilation stateless (exécutés dans le job CI `code-test`).
-- **Tests de charge Grafana k6** ([`infra/load-tests/k6/`](infra/load-tests/k6/)) : scénarios multi-personas. Le job CI `infra-load-tests` déclenche le profil `Grouped` (~250 compilations en 1 min 30) après chaque déploiement pour valider la tenue de charge et la réactivité du HPA.
-- Un header secret `X-Test-Key` (`TEST_BYPASS_SECRET`) permet à k6 de contourner le rate limiting lors des tests.
+- **Backend Jest unit tests** (`backend/tests/`): auth, permissions, stateless compilation (run in the `code-test` CI job).
+- **Grafana k6 load tests** ([`infra/load-tests/k6/`](infra/load-tests/k6/)): multi-persona scenarios. The `infra-load-tests` CI job triggers the `Grouped` profile (~250 compilations in 1m30) after each deployment to verify load handling and HPA responsiveness.
+- A secret header `X-Test-Key` (`TEST_BYPASS_SECRET`) lets k6 bypass rate limiting during tests.
 
 ## CI/CD
 
-Le workflow GitHub Actions [`.github/workflows/main-build-deploy.yml`](.github/workflows/main-build-deploy.yml) automatise l'ensemble du pipeline :
+The GitHub Actions workflow [`.github/workflows/main-build-deploy.yml`](.github/workflows/main-build-deploy.yml) automates the whole pipeline:
 
-1. **`code-test`** : validation basique des tests
-2. **`services-to-build`** : détection précise des services modifiés dans le dernier commit via un [`action-changed-files, action publique réutilisée`](https://github.com/hellofresh/action-changed-files/tree/master) assez sympa qui permet d'aller plus loin que les autres avec une extraction du look ahead de la regexp
+1. **`code-test`**: basic test validation
+2. **`services-to-build`**: detects modified services in the latest commit via [`action-changed-files`, a reusable public action](https://github.com/hellofresh/action-changed-files/tree/master) that goes further than others with regex lookahead extraction
 <details>
-l'action prend tous les fichiers qui ont changé depuis les derniers commits, et compare leur chemin à ces expressions
+the action takes all files changed since the last commits and matches their paths against these patterns
           
-si ca match, ca extrait le ?P<service> comme service ayant changé et l'ajoute au json matrix.   
+when it matches, it extracts ?P<service> as a changed service and adds it to the matrix json.
 </details>
 
-3. **`build-push-changed-container-images`** : les services modifiés précédemment détectés sont construits et push vers GHCR, avec le matrix / parallélisme de GHA pour factoriser le code (donc il peut y avoir entre 0 et 5 jobs)
-4. **`deploy-k3s-helm`** : déploiement automatisé du chart Helm avec Ansible sur le cluster K3S **dans le namespace cible selon la branche (openlatex-prod pour main, openlatex-dev pour les autres)**
-5. **`infra-load-tests`** : exécution du scénario k6 de charge sur l'infrastructure déployée (250 tests pour voir comment ca réagit / tient et si les vitesses sont bonnes).
+3. **`build-push-changed-container-images`**: previously detected modified services are built and pushed to GHCR, using GHA matrix / parallelism to factor out the workflow (between 0 and 5 jobs)
+4. **`publish-helm-chart` & deployment**: publishes the Helm chart to GHCR (OCI registry) and deploys to the K3S cluster **in the target namespace based on the branch (`openlatex-prod` for `main`, `openlatex-dev` for others)**
+5. **`infra-load-tests`**: runs the k6 load scenario against the deployed infrastructure (250 tests to see how it reacts / holds up and whether speeds are good).
 
-Dans le pipeline j'ai fait attention à :
-- externaliser le code (pas faire + de 5 lignes de shell inline), notamment avec les playbooks ansible (Même en dehors de l'externalisation de code c'est mieux pour bcp de tâches je trouve)
-- utiliser ce qui existe déjà (le grand avantage de GHA) comme l'action changed files
-- éliminer la redondance (= utiliser le matrix / parallélisme)
-- la rendre rapide (ce qui peut passer par le filtrage de ce qui a besoin d'être réalisé (comme la construction des images dépendant des fichiers changés depuis le dernier commit). Le job ci cd le plus rapide qui soit, c'est celui qu'on n'a pas à faire car superflu)
+In the pipeline I paid attention to:
+- externalizing code (avoiding more than 5 lines of inline shell)
+- reusing what already exists (the big advantage of GHA), like the changed-files action
+- eliminating redundancy (= using matrix / parallelism)
+- keeping it fast (by filtering what actually needs to run, like only building images whose files changed since the last commit. The fastest CI/CD job is the one you don't have to run because it's unnecessary)
 
+In short, a DAG is easier to read as an image!
 
+![CI/CD DAG](docs/assets/image-1.png)
 
-Bref un DAG se comprend mieux en image !
+## Rate limits / DB quotas
 
-![alt text](docs/assets/image-1.png)
+- 10 compilations / min per IP
+- 30 HTTP requests / min per IP on API endpoints
+- 15 auth attempts / 5 min per IP
+- 5 projects max per account and 10 MiB max per project (enforced by PostgreSQL triggers `trg_project_count` and `trg_project_size`)
 
-## limits de rate / sur la BDD
+## Procedures & maintenance
 
-- 10 compilations / min par IP
-- 30 requêtes HTTP / min par IP sur les API
-- 15 tentatives d'authentification / 5 min par IP
-- 5 projets maximum par compte et 10 Mio maximum par projet (garantis par triggers PostgreSQL `trg_project_count` et `trg_project_size`)
+A few procedures I wrote:
 
-## Procédures & Maintenance
+- [Database backup](docs/procedures/sauvegarde-bdd.md)
+- [Database restore](docs/procedures/restaurer-bdd.md)
+- [Cloud transition / VPS migration](docs/procedures/transition-cloud.md)
 
-Quelques procédures que j'avais écrit :
+## Personal note
 
-- [Sauvegarde de la BDD](docs/procedures/sauvegarde-bdd.md)
-- [Restauration d'une BDD](docs/procedures/restaurer-bdd.md)
-- [Transition cloud / migration de VPS](docs/procedures/transition-cloud.md)
+I write all my school reports in LaTeX (in an academic context, I find the output much cleaner than anything else and above all it's versionable since it's docs as code). [Example report](https://github.com/blavogiez/modulab-java-semester-3/blob/master/rendus/analyse/rapport/G2_SAE3.3-Rapport_Analyse.pdf)
 
-## Remarque personnelle
+I needed a tool accessible anywhere with a database to work on course reports and write in groups easily. Beyond the tool itself, it mostly became my hands-on playground to level up on a DevOps stack.
 
-J'écris tous mes rendus en LaTeX (En contexte académique, je trouve le rendu beaucoup plus propre que n'importe quoi d'autre et surtout c'est versionnable puisque c'est un document as code). [Exemple d'un rendu](https://github.com/blavogiez/developpement-modulab-Semestre3/blob/master/rendus/analyse/rapport/G2_SAE3.3-Rapport_Analyse.pdf)
+In the end I estimate I got:
+- 10% strict utility from the project
+- 90% from what I learned building / deploying it. I've been working on it for 10 months, a bit every week, and it lets me evolve with it: if I want to learn a new piece of a stack or push it further, I just apply it to this project.
 
-Il me fallait un outil accessible partout avec base de données pour travailler mes rapports de cours et écrire en groupe simplement. Au-delà de l'outil, c'est surtout devenu mon terrain pratique pour monter en compétences sur une stack DevOps.
+I still have a lot to learn and will keep working on this project and my Proxmox administration.
 
-Au final j'estime avoir gagné :
-- 10% d'utilité stricte du projet
-- 90% ce que j'ai appris en le faisant / déployant. Ca fait 10 mois que je suis dessus, un peu chaque semaine, et ça me permet d'évoluer avec, si je veux apprendre un élément d'une stack ou le pousser plus loin, j'ai juste à l'appliquer sur ce projet. 
+## Tech stack
 
-J'ai encore beaucoup à apprendre et continuerai sur ce projet / l'administration de mon proxmox.  
-
-## Stack technique
-
-| Domaine | Outils |
+| Domain | Tools |
 |---|---|
-| **Infrastructure, Kubernetes** | Terraform (Proxmox), K3S (1 control plane + 2 workers), Helm, HPA, Kubernetes Gateway API (Traefik) |
-| **Automatisation, CI/CD** | GitHub Actions (matrix builds sélectifs), GHCR, Ansible |
-| **Conteneurisation** | Docker, Docker Compose (pour la version standalone), Build d'images en ci cd |
-| **Observabilité** | Prometheus (StatefulSet), Grafana, exporters comme kube-state-metrics |
-| **Sécurité, Sauvegardes** | Cloudflare Tunnel, hardening NetworkPolicies (mode Default Deny), deploiement d'un backup S3, GPG, Backblaze B2 |
+| **Infrastructure, Kubernetes** | Terraform (Proxmox), K3S (1 control plane + 2 workers), Helm, HPA, Kubernetes Gateway API (Traefik), ArgoCD |
+| **Automation, CI/CD** | GitHub Actions (selective matrix builds), GHCR |
+| **Containerization** | Docker, Docker Compose (standalone version), CI/CD image builds |
+| **Observability** | Prometheus (StatefulSet), Grafana, exporters such as kube-state-metrics |
+| **Security, Backups** | Cloudflare Tunnel, NetworkPolicies hardening (Default Deny mode), S3 backup deployment, GPG, Backblaze B2 |
 | **Application** | Node.js 22, Express, BullMQ, Redis, JWT, `bcrypt`, `pg`, `prom-client`, Yjs, y-websocket |
-| **Base de données** | PostgreSQL (Bitnami subchart, triggers de quotas, BYTEA) |
-| **Tests** | Jest (unitaires backend), Grafana k6 (charge automatisée) |
+| **Database** | PostgreSQL (Bitnami subchart, quota triggers, BYTEA) |
+| **Testing** | Jest (backend unit tests), Grafana k6 (automated load testing) |
 
-## Licence
+## License
 
-Ce projet est open-source et disponible sous licence Apache.
+This project is open-source and available under the Apache license.
